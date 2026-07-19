@@ -1,5 +1,7 @@
 # myHQ-Gaming-App
 
+**Live Demo:** [Insert your Netlify link here, e.g., https://your-site.netlify.app](https://your-site.netlify.app)
+
 ## Firebase rules deploy
 
 This repo now includes Firebase project wiring for the live project `myhq-gaming-platform`.
