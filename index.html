@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>myHQ Arcade | Lobby</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .lobby-shell {
+            display: grid;
+            gap: 22px;
+        }
+
+        .lobby-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            padding: 24px;
+        }
+
+        .lobby-header {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .lobby-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            object-fit: cover;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+            flex-shrink: 0;
+        }
+
+        .featured-event {
+            position: relative;
+            display: flex;
+            flex-direction: row;
+            gap: 40px;
+            align-items: center;
+            background: linear-gradient(135deg, #ffffff 0%, #fffcf9 100%);
+            border: 1px solid rgba(255, 122, 89, 0.2);
+            border-radius: 28px;
+            padding: 44px;
+            box-shadow: 0 20px 40px rgba(255, 122, 89, 0.08), inset 0 2px 0 #ffffff;
+            overflow: hidden;
+            color: var(--text-main);
+        }
+
+        .featured-event::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 122, 89, 0.15) 0%, transparent 60%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .featured-event::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            right: 20%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255, 196, 89, 0.15) 0%, transparent 60%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .hero-copy {
+            flex: 1;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-aside {
+            flex: 0 0 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 122, 89, 0.1);
+            border: 1px solid rgba(255, 122, 89, 0.2);
+            color: #dc2626;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 0.75rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff7a59;
+            box-shadow: 0 0 10px rgba(255, 122, 89, 0.6);
+            animation: pulse-glow-warm 2s infinite;
+        }
+
+        @keyframes pulse-glow-warm {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .hero-title-wrap h2 {
+            font-size: clamp(2.4rem, 4vw, 3.6rem);
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            color: var(--text-main);
+            margin-bottom: 16px;
+        }
+
+        .featured-event-summary {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            max-width: 90%;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .hero-actions .btn {
+            border-radius: 12px;
+            padding: 14px 26px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            margin: 0;
+        }
+
+        .hero-actions .btn-primary {
+            background: linear-gradient(135deg, #ff7a59, #ef4444);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.25);
+            border: none;
+        }
+
+        .hero-actions .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(239, 68, 68, 0.35);
+        }
+
+        .hero-actions .btn-primary:disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .hero-actions .btn-outline {
+            background: #ffffff;
+            color: var(--text-main);
+            border: 2px solid #ffca5b;
+        }
+
+        .hero-actions .btn-outline:hover {
+            background: #fffdf9;
+            border-color: #ff7a59;
+        }
+
+        .hero-date-card {
+            background: linear-gradient(160deg, #ff7a59 0%, #ef4444 60%, #0f57d6 100%);
+            border-radius: 20px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 16px 32px rgba(239, 68, 68, 0.25);
+            color: white;
+        }
+
+        .hero-date-card::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+        }
+
+        .hero-date-month {
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 800;
+            margin-bottom: -4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-date-day {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            color: #ffffff;
+            letter-spacing: -0.05em;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-date-sub {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.95);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .event-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .event-meta > div {
+            background: #ffffff;
+            border: 1px solid rgba(255, 122, 89, 0.15);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            min-height: 86px;
+            box-shadow: 0 4px 12px rgba(255, 122, 89, 0.05);
+        }
+
+        .event-meta-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #dc2626;
+            font-weight: 700;
+            margin-bottom: 0;
+        }
+
+        .event-meta-value {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        .event-meta-value a {
+            color: #ef4444 !important;
+            text-decoration: none !important;
+        }
+
+        .event-meta-value a:hover {
+            text-decoration: underline !important;
+        }
+
+        .mini-cta {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 18px;
+            align-items: center;
+            background: linear-gradient(135deg, #ffffff, #f3f7ff);
+        }
+
+        .mini-cta-copy p {
+            max-width: 760px;
+            color: var(--text-muted);
+        }
+
+        .mini-cta-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .mini-cta-actions .lobby-primary-btn {
+            width: auto;
+            min-width: 180px;
+            padding: 14px 22px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), #0f57d6);
+            box-shadow: 0 10px 22px rgba(30, 78, 216, 0.24);
+        }
+
+        .mini-cta-actions .lobby-primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(30, 78, 216, 0.3);
+        }
+
+        .mini-cta-actions .lobby-secondary-btn {
+            width: auto;
+            min-width: 180px;
+            padding: 14px 22px;
+            border-radius: 14px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 14px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .section-head p {
+            color: var(--text-muted);
+            max-width: 760px;
+        }
+
+        .master-grid {
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .master-card {
+            border-top: 4px solid var(--primary);
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 275px;
+            padding: 26px;
+        }
+
+        .master-card .game-card-head {
+            margin-bottom: 18px;
+        }
+
+        .master-card h3 {
+            margin-bottom: 8px;
+            font-size: 1.42rem;
+            line-height: 1.06;
+        }
+
+        .master-card p {
+            line-height: 1.58;
+            font-size: 0.98rem;
+        }
+
+        .master-card .tag {
+            display: inline-block;
+            background: rgba(30, 78, 216, 0.12);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 0.04em;
+        }
+
+        .master-card p {
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            min-height: 72px;
+        }
+
+        .master-card .btn {
+            margin-top: auto;
+        }
+
+        @media (max-width: 980px) {
+            .mini-cta {
+                grid-template-columns: 1fr;
+            }
+
+            .featured-event {
+                flex-direction: column;
+                padding: 30px;
+                gap: 30px;
+            }
+
+            .hero-copy {
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .featured-event-summary {
+                text-align: center;
+            }
+
+            .hero-actions {
+                justify-content: center;
+            }
+
+            .hero-aside {
+                flex: none;
+                width: 100%;
+                gap: 16px;
+            }
+
+            .hero-art {
+                height: 72px;
+                min-height: 72px;
+            }
+
+            .mini-cta-actions {
+                justify-content: flex-start;
+            }
+
+            .event-meta {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 620px) {
+            .master-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lobby-header {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .hero-aside {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-actions .btn {
+                width: 100%;
+            }
+
+            .event-meta {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <div class="modal-overlay" id="regModal" style="display:none;">
+        <div class="modal-content">
+            <h2 class="mb-2">Welcome to the Arcade</h2>
+            <p class="text-muted mb-4">Register once to compete in all myHQ events.</p>
+            <form id="regForm">
+                <div class="form-group"><input type="text" id="rName" placeholder="Full Name" required></div>
+                <div class="form-group"><input type="email" id="rEmail" placeholder="Work Email" required></div>
+                <div class="form-group">
+                    <select id="rCity" required>
+                        <option value="" disabled selected>Select Hub / City</option>
+                        <option value="Gurgaon">Gurgaon</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Noida">Noida</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group"><input type="text" id="rDept" placeholder="Department (e.g. HR Ops, Tech)"
+                        required></div>
+                <button type="submit" class="btn btn-primary">Enter the Arcade</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <header class="text-center mb-4">
+            <div class="lobby-header">
+                <img src="assets/logo.jpg" alt="myHQ Logo" class="lobby-logo">
+                <p class="mono badge-accent mb-2">Welcome, <span id="playerName">Player</span></p>
+            </div>
+            <h1 class="mb-3">The Game Hub</h1>
+        </header>
+
+        <div class="lobby-shell">
+            <section class="lobby-panel featured-event" id="featuredEventShell">
+                <div class="hero-copy">
+                    <div class="hero-eyebrow">Upcoming Event</div>
+                    <div class="hero-title-wrap">
+                        <h2 id="featuredEventTitle">Loading next event...</h2>
+                    </div>
+                    <p id="featuredEventSummary" class="featured-event-summary">We’re fetching the next scheduled event from the calendar.</p>
+                    <div class="hero-actions">
+                        <button id="featuredRulesBtn" class="btn btn-primary" style="width:auto;" disabled>Read Rules</button>
+                        <a href="calendar.html" class="btn btn-outline" style="width:auto;">View Full Calendar</a>
+                    </div>
+                </div>
+                <aside class="hero-aside">
+                    <div class="hero-date-card">
+                        <div class="hero-date-month">Loading</div>
+                        <div class="hero-date-day">--</div>
+                        <div class="hero-date-sub">Next up in myHQ</div>
+                    </div>
+                    <div id="featuredEventMeta" class="event-meta"></div>
+                </aside>
+            </section>
+
+            <section class="lobby-panel mini-cta">
+                <div class="mini-cta-copy">
+                    <div class="section-head" style="margin-bottom:10px;">
+                        <div>
+                            <p class="mono badge-accent mb-2">Quick Play</p>
+                            <h2 class="mb-2">Mini Games</h2>
+                        </div>
+                    </div>
+                    <p>Fun Games! Jump into the mini game hub for streaks, leaderboards, and faster rounds.</p>
+                </div>
+                <div class="mini-cta-actions">
+                    <a href="mini-games.html" class="btn btn-primary" style="width:auto;">Open Mini Games</a>
+                    <a href="player.html" class="btn btn-outline lobby-secondary-btn" style="width:auto;">Open Player
+                        Dashboard</a>
+                </div>
+            </section>
+
+            <section class="lobby-panel mini-cta">
+                <div class="mini-cta-copy">
+                    <div class="section-head" style="margin-bottom:10px;">
+                        <div>
+                            <p class="mono badge-accent mb-2">Live Room</p>
+                            <h2 class="mb-2">Interactive Quiz</h2>
+                        </div>
+                    </div>
+                    <p>Got a Room Code from the presenter? Join the live interactive quiz and vote now.</p>
+                </div>
+                <div class="mini-cta-actions">
+                    <a href="quiz-player.html" class="btn btn-primary" style="width:auto;">Join Live Room</a>
+                </div>
+            </section>
+
+            <section class="lobby-panel">
+                <div class="section-head">
+                    <div>
+                        <p class="mono badge-accent mb-2">Signature Circuit</p>
+                        <h2 class="mb-2">Arcade Vault</h2>
+                        <p>Major Games with huge prices!</p>
+                    </div>
+                </div>
+                <div class="game-grid master-grid" id="masterGamesGrid"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rulesModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 700px; text-align: left; padding: 0; display: flex; flex-direction: column; max-height: 85vh;">
+            <div style="padding: 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fffcf9; border-radius: 24px 24px 0 0;">
+                <h2 style="margin: 0; color: #ef4444; font-size: 1.5rem;">Event Rulebook</h2>
+                <button type="button" aria-label="Close rules modal" onclick="document.getElementById('rulesModal').style.display='none'" style="background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+            </div>
+            <div id="rulesModalBody" style="padding: 30px; overflow-y: auto; white-space: pre-wrap; font-size: 1rem; line-height: 1.7; color: var(--text-main);">
+                Loading rules...
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { GAMES, db } from './js/firebase-config.js';
+        import { injectNavbar } from './js/navbar.js';
+        import { collection, getDocs, query, orderBy, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+        import { playSuccessSound } from './js/sounds.js';
+
+        injectNavbar();
+
+        function parseEventDate(event) {
+            if (!event || !event.date) return null;
+            const raw = String(event.date);
+            const timePart = event.time ? String(event.time).trim() : '00:00';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+                return new Date(`${raw}T${timePart}:00`);
+            }
+            const parsed = new Date(raw);
+            return Number.isNaN(parsed.getTime()) ? null : parsed;
+        }
+
+        function getEventLabel(ev) {
+            if (!ev) return 'Event';
+            if (ev.type === 'external') return ev.category || 'External Event';
+            return ev.game || 'Base Game';
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeUrl(value) {
+            if (!value) return '';
+            try {
+                const url = new URL(String(value), window.location.href);
+                return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+            } catch (err) {
+                return '';
+            }
+        }
+
+
+
+        function safeAlertText(text) {
+            return String(text || '').replace(/'/g, "\\'");
+        }
+
+        function showRulesModal(rulesText) {
+            document.getElementById('rulesModalBody').innerText = rulesText;
+            document.getElementById('rulesModal').style.display = 'flex';
+        }
+
+        function renderFeaturedEvent(ev) {
+            const shell = document.getElementById('featuredEventShell');
+            const title = document.getElementById('featuredEventTitle');
+            const summary = document.getElementById('featuredEventSummary');
+            const meta = document.getElementById('featuredEventMeta');
+            const rulesBtn = document.getElementById('featuredRulesBtn');
+            const monthEl = shell.querySelector('.hero-date-month');
+            const dayEl = shell.querySelector('.hero-date-day');
+            const subEl = shell.querySelector('.hero-date-sub');
+
+            if (!ev) {
+                monthEl.innerText = 'Soon';
+                dayEl.innerText = '--';
+                subEl.innerText = 'Next up in myHQ';
+                title.innerText = 'No upcoming event scheduled yet';
+                summary.innerText = 'Once an admin creates an event, it will appear here at the top of the lobby.';
+                meta.innerHTML = '<div><strong>Status:</strong> Waiting for the next event</div>';
+                rulesBtn.disabled = true;
+                rulesBtn.innerText = 'Read Rules';
+                rulesBtn.onclick = null;
+                return;
+            }
+
+            const eventDate = parseEventDate(ev);
+            const month = eventDate ? eventDate.toLocaleString('default', { month: 'short' }) : '--';
+            const day = eventDate ? eventDate.getDate() : '--';
+            const label = getEventLabel(ev);
+            const ruleText = ev.rules ? ev.rules : 'No rules provided for this event.';
+
+            monthEl.innerText = eventDate ? eventDate.toLocaleString('default', { weekday: 'long' }) : 'Upcoming';
+            dayEl.innerText = day;
+            subEl.innerText = eventDate ? `${month} · ${ev.time || '--'}` : 'Next up in myHQ';
+            title.innerText = ev.title || 'Untitled Event';
+            summary.innerText = ev.type === 'external'
+                ? 'External event with platform links, rules, and category details.'
+                : 'Arcade event tied to one of the myHQ game formats.';
+
+            const platformList = Array.isArray(ev.platforms) && ev.platforms.length
+                ? ev.platforms.map((p) => {
+                    const platformName = escapeHtml(p?.name || 'Platform');
+                    const platformLabel = escapeHtml(p?.link || '--');
+                    const platformHref = safeUrl(p?.link);
+                    return platformHref
+                        ? `<span class="event-meta-value">${platformName}: <a href="${platformHref}" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: underline;">${platformLabel}</a></span>`
+                        : `<span class="event-meta-value">${platformName}: ${platformLabel}</span>`;
+                }).join('')
+                : '<span class="event-meta-value">Platforms: --</span>';
+
+            meta.innerHTML = `
+                <div>
+                    <span class="event-meta-label">Type</span>
+                    <span class="event-meta-value">${escapeHtml(ev.type === 'external' ? 'External Event' : 'Base Game')}</span>
+                </div>
+                <div>
+                    <span class="event-meta-label">Format</span>
+                    <span class="event-meta-value">${escapeHtml(label)}</span>
+                </div>
+                <div>
+                    <span class="event-meta-label">Time</span>
+                    <span class="event-meta-value">${escapeHtml(ev.time || '--')}</span>
+                </div>
+                <div>
+                    <span class="event-meta-label">Platforms</span>
+                    ${platformList}
+                </div>
+            `;
+
+            rulesBtn.disabled = false;
+            rulesBtn.innerText = 'Read Rules';
+            rulesBtn.onclick = () => showRulesModal(ruleText);
+        }
+
+        async function loadFeaturedEvent() {
+            try {
+                const snap = await getDocs(query(collection(db, 'events'), orderBy('date', 'asc')));
+                const events = [];
+                snap.forEach((item) => events.push({ id: item.id, ...item.data() }));
+
+                const now = new Date();
+                const sorted = events
+                    .map((ev) => ({ ...ev, parsedDate: parseEventDate(ev) }))
+                    .sort((a, b) => {
+                        const aTime = a.parsedDate ? a.parsedDate.getTime() : 0;
+                        const bTime = b.parsedDate ? b.parsedDate.getTime() : 0;
+                        return aTime - bTime;
+                    });
+
+                const upcoming = sorted.find((ev) => ev.parsedDate && ev.parsedDate.getTime() >= now.getTime()) || sorted[0] || null;
+                renderFeaturedEvent(upcoming);
+            } catch (err) {
+                renderFeaturedEvent(null);
+            }
+        }
+
+        function renderMasterGames() {
+            const grid = document.getElementById('masterGamesGrid');
+            const iconMap = {
+                bingo: 'assets/icons/icon_bingo.png',
+                'word-trial': 'assets/icons/icon_word_trial.png',
+                'clue-cascade': 'assets/icons/icon_clue_cascade.png',
+                feud: 'assets/icons/icon_family_feud.png',
+                anagram: 'assets/icons/icon_anagram.png'
+            };
+
+            grid.innerHTML = GAMES.map((game, index) => {
+                const tags = ['Classic', 'Brainy', 'Fast', 'Group', 'Word'];
+                const blurbs = {
+                    bingo: 'Crowd favorite for quick rounds and event energy.',
+                    'word-trial': 'Word challenge with a fast, competitive pace.',
+                    'clue-cascade': 'Puzzle-forward game with layered deduction.',
+                    feud: 'Team-friendly showdown with social energy.',
+                    anagram: 'Fast remixing for sharp word thinkers.'
+                };
+
+                return `
+                    <div class="card master-card">
+                        <div class="game-card-head">
+                            <button class="game-icon-btn" type="button" aria-label="${game.name} icon">
+                                <img src="${iconMap[game.id] || 'assets/logo.jpg'}" alt="${game.name} game icon">
+                            </button>
+                            <div class="game-card-copy">
+                                <span class="tag">${tags[index] || 'Signature'}</span>
+                                <h3 class="mb-2">${game.name}</h3>
+                            </div>
+                        </div>
+                        <p>${blurbs[game.id] || 'A signature master game for the lobby.'}</p>
+                        <a href="${game.url}" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Play Now</a>
+                    </div>`;
+            }).join('');
+        }
+
+        const storedEmail = localStorage.getItem('myhq_arcade_email');
+        if (!storedEmail) {
+            document.getElementById('regModal').style.display = 'flex';
+        } else {
+            document.getElementById('playerName').innerText = localStorage.getItem('myhq_arcade_name');
+        }
+
+        document.getElementById('regForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            btn.innerText = "Entering...";
+            btn.disabled = true;
+
+            const user = { name: document.getElementById('rName').value, email: document.getElementById('rEmail').value, city: document.getElementById('rCity').value, dept: document.getElementById('rDept').value, joined: new Date().toISOString() };
+            try {
+                const userDocRef = doc(db, "players", user.email);
+                await setDoc(userDocRef, user, { merge: true });
+                localStorage.setItem('myhq_arcade_email', user.email);
+                localStorage.setItem('myhq_arcade_name', user.name);
+
+                document.getElementById('regModal').style.display = 'none';
+                document.getElementById('playerName').innerText = user.name;
+                playSuccessSound();
+            } catch (err) {
+                alert("Registration failed. Please try again.");
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        loadFeaturedEvent();
+        renderMasterGames();
+    </script>
+</body>
+
+</html>

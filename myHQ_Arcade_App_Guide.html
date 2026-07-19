@@ -1,0 +1,226 @@
+<h1 id="myhq-arcade-complete-app-guide">myHQ Arcade — Complete App Guide</h1>
+<h2 id="what-is-this-app">What Is This App?</h2>
+<p>This is a <strong>Corporate Arcade and Event Hub</strong> built for your team. It lets you schedule gaming events, run live quizzes, and manage mini-game leaderboards — all in one place.</p>
+<hr />
+<h2 id="the-two-types-of-users">The Two Types of Users</h2>
+<p><strong>1. Admin (You — goyalshivin@gmail.com)</strong></p>
+<ul>
+<li>Full access to all control panels</li>
+<li>Can create/delete events</li>
+<li>Can run live quizzes</li>
+<li>Can declare winners and manage leaderboards</li>
+</ul>
+<p><strong>2. Players (Your Team)</strong></p>
+<ul>
+<li>Can register and log in</li>
+<li>Can play mini-games</li>
+<li>Can join live quiz sessions</li>
+<li>Can view the event calendar and winners</li>
+</ul>
+<hr />
+<h2 id="the-pages-of-the-app">The Pages of the App</h2>
+<h3 id="player-pages-public-anyone-can-visit">Player Pages (Public — Anyone Can Visit)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Page</th>
+<th>File</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lobby</td>
+<td>index.html</td>
+<td>Home page — players register and see upcoming events</td>
+</tr>
+<tr class="even">
+<td>Mini Games</td>
+<td>mini-games.html</td>
+<td>Solo games with global leaderboards</td>
+</tr>
+<tr class="odd">
+<td>Calendar</td>
+<td>calendar.html</td>
+<td>Shows upcoming events you have scheduled</td>
+</tr>
+<tr class="even">
+<td>Hall of Fame</td>
+<td>hall-of-fame.html</td>
+<td>Shows past event winners</td>
+</tr>
+<tr class="odd">
+<td>Loot Room</td>
+<td>loot-room.html</td>
+<td>Shows prizes players can win</td>
+</tr>
+<tr class="even">
+<td>Player Profile</td>
+<td>player.html</td>
+<td>A player’s personal stats and game history</td>
+</tr>
+</tbody>
+</table>
+<h3 id="admin-pages-restricted-only-you">Admin Pages (Restricted — Only You)</h3>
+<table>
+<colgroup>
+<col style="width: 24%" />
+<col style="width: 24%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Page</th>
+<th>File</th>
+<th>What It Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Event Control Center</td>
+<td>admin.html</td>
+<td>Schedule events, declare winners, manage leaderboards</td>
+</tr>
+<tr class="even">
+<td>Live Quiz Host</td>
+<td>quiz-admin.html</td>
+<td>Run a live Kahoot-style quiz session in real-time</td>
+</tr>
+<tr class="odd">
+<td>Live Quiz Player</td>
+<td>quiz-player.html</td>
+<td>The screen players use to join and answer live quizzes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="how-the-database-works">How the Database Works</h2>
+<p>This app uses <strong>Firebase</strong> — a cloud database that works directly from the browser, no server needed.</p>
+<h3 id="firestore-the-filing-cabinet">Firestore (The Filing Cabinet)</h3>
+<p>Used for permanent, structured data:</p>
+<ul>
+<li><strong>players</strong> collection — everyone who has registered</li>
+<li><strong>events</strong> collection — events you have scheduled</li>
+<li><strong>winners</strong> collection — declared event winners</li>
+<li><strong>prizes</strong> collection — prizes you have set up</li>
+<li><strong>mini_game_scores</strong> collection — leaderboard entries</li>
+</ul>
+<h3 id="realtime-database-the-walkie-talkie">Realtime Database (The Walkie-Talkie)</h3>
+<p>Used for live, instant data synchronization:</p>
+<ul>
+<li>When you run a live quiz, this syncs your admin screen with all the players in milliseconds</li>
+<li>Scores update in real-time as players answer questions</li>
+</ul>
+<hr />
+<h2 id="step-by-step-how-to-run-a-live-quiz">Step-by-Step: How to Run a Live Quiz</h2>
+<ol type="1">
+<li><p><strong>Before the event:</strong> Go to <code>admin.html</code> and create a new event. It will appear on everyone’s calendar automatically.</p></li>
+<li><p><strong>On the day of the event:</strong> Open <code>quiz-admin.html</code>. Click <strong>“Create Room”</strong>. A room code is generated.</p></li>
+<li><p><strong>Tell your team:</strong> Share the link <code>http://your-site/quiz-player.html</code>. They enter the room code to join.</p></li>
+<li><p><strong>Run the quiz:</strong> Click <strong>“Next Slide”</strong> on your admin panel. All player screens update instantly with the new question.</p></li>
+<li><p><strong>End the game:</strong> The leaderboard is shown automatically. You can then go to <code>admin.html</code> and officially declare the winner — they will appear on the Hall of Fame.</p></li>
+</ol>
+<hr />
+<h2 id="step-by-step-scheduling-an-event">Step-by-Step: Scheduling an Event</h2>
+<ol type="1">
+<li>Open <code>admin.html</code> (sign in with <code>goyalshivin@gmail.com</code>)</li>
+<li>In the <strong>“1. Schedule New Event”</strong> section, choose <strong>Base Game</strong> or <strong>External Event</strong></li>
+<li>Fill in the event title, date, time, and any rules</li>
+<li>Click <strong>“Create Event”</strong></li>
+<li>The event immediately appears on the public <code>calendar.html</code> for your team</li>
+</ol>
+<hr />
+<h2 id="step-by-step-declaring-a-winner">Step-by-Step: Declaring a Winner</h2>
+<ol type="1">
+<li>Open <code>admin.html</code></li>
+<li>Scroll down to the <strong>“3. Declare Winners”</strong> section</li>
+<li>Select the completed event from the dropdown</li>
+<li>Type the winner’s name and select their prize</li>
+<li>Click <strong>“Publish Winners”</strong></li>
+<li>The winner automatically appears on the <strong>Hall of Fame</strong> page</li>
+</ol>
+<hr />
+<h2 id="managing-mini-game-leaderboards">Managing Mini-Game Leaderboards</h2>
+<p>Players who play solo games (Sudoku, Simon Says, etc.) on <code>mini-games.html</code> get their scores saved automatically.</p>
+<p>As the admin, you can:</p>
+<ul>
+<li>View all scores per game in <code>admin.html</code> under <strong>“5. Mini-Games Admin”</strong></li>
+<li>Delete fake or test scores</li>
+<li>Clear the entire leaderboard for a specific game or all games</li>
+</ul>
+<hr />
+<h2 id="running-the-app-locally">Running the App Locally</h2>
+<p>Because this is a static web app, you need a local server to run it (not just double-clicking the HTML file).</p>
+<p>Open Terminal and run:</p>
+<pre><code>cd /Users/shivingoyal/Downloads/myHQ-Gaming-App-main
+python3 -m http.server 8000</code></pre>
+<p>Then open your browser and go to: <strong>http://localhost:8000</strong></p>
+<p>Admin panel: <strong>http://localhost:8000/admin.html</strong></p>
+<hr />
+<h2 id="important-files-reference">Important Files Reference</h2>
+<table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>js/firebase-config.js</td>
+<td>Your Firebase credentials and game links</td>
+</tr>
+<tr class="even">
+<td>firestore.rules</td>
+<td>Controls who can read/write to the database</td>
+</tr>
+<tr class="odd">
+<td>css/style.css</td>
+<td>All the visual styling for the app</td>
+</tr>
+<tr class="even">
+<td>js/navbar.js</td>
+<td>The top navigation bar used on all pages</td>
+</tr>
+<tr class="odd">
+<td>js/quiz.js</td>
+<td>The live quiz engine logic</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="your-firebase-project-details">Your Firebase Project Details</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Project ID</td>
+<td>myhq-gaming-app</td>
+</tr>
+<tr class="even">
+<td>Admin Email</td>
+<td>goyalshivin@gmail.com</td>
+</tr>
+<tr class="odd">
+<td>Auth Domain</td>
+<td>myhq-gaming-app.firebaseapp.com</td>
+</tr>
+<tr class="even">
+<td>Console</td>
+<td>console.firebase.google.com</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="quick-tips">Quick Tips</h2>
+<ul>
+<li>Always keep the Terminal window open while testing locally — closing it stops the server.</li>
+<li>If you see “No events found” in the admin panel, it just means no events have been created yet on your new database.</li>
+<li>If players report they cannot register, check that Firestore rules have been deployed in your Firebase console.</li>
+<li>The Vercel game links (Bingo, Word Trial, etc.) are external apps — they open in a new tab and are not part of this codebase.</li>
+</ul>

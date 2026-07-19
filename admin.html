@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>myHQ Arcade | Admin Console</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-box { background: white; padding: 30px; border-radius: 16px; margin-bottom: 30px; box-shadow: var(--card-shadow); border-top: 4px solid var(--primary); }
+        .dynamic-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .dynamic-row input { flex: 1; margin: 0; }
+        input[type="file"] { padding: 8px; background: #f9f9f9; cursor: pointer; font-size: 0.8rem; }
+        .auth-card { max-width: 520px; margin: 28px auto; }
+        .auth-note { font-size: 0.85rem; color: #64748b; margin-top: 8px; }
+
+        .asset-section {
+            border-top-color: #3b82f6;
+            background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+        }
+        .asset-caption {
+            margin: 0 0 14px;
+            font-size: 0.9rem;
+            color: #55607a;
+        }
+        .asset-rows {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .asset-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+            align-items: center;
+            padding: 10px;
+            background: #f8faff;
+            border: 1px solid #dbe5ff;
+            border-radius: 12px;
+        }
+        .asset-row input {
+            margin: 0;
+        }
+        .asset-btn {
+            width: auto;
+            min-width: 0;
+            margin-top: 0;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            line-height: 1.2;
+            border-radius: 10px;
+        }
+        .asset-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .asset-toolbar .btn {
+            width: auto;
+            min-width: 180px;
+            margin-top: 0;
+        }
+        .asset-preview {
+            margin-top: 10px;
+            border: 1px solid #dbe5ff;
+            border-radius: 12px;
+            background: #f8faff;
+            padding: 10px;
+            min-height: 44px;
+            color: #64748b;
+            font-size: 0.86rem;
+        }
+        .asset-preview-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #4b5b82;
+            margin-bottom: 8px;
+        }
+        .asset-preview-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        .asset-preview-item + .asset-preview-item {
+            margin-top: 6px;
+        }
+        .asset-preview-meta {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        @media (max-width: 720px) {
+            .asset-row {
+                grid-template-columns: 1fr;
+            }
+            .asset-row .asset-btn {
+                justify-self: flex-start;
+            }
+            .asset-toolbar .btn {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="navbar-container"></div>
+    <div class="container" id="authContainer">
+        <div class="admin-box auth-card">
+            <h3>Admin Sign In</h3>
+            <p style="color:#475569; margin-bottom: 16px;">Sign in with your Firebase admin account to unlock event controls and uploads.</p>
+            <form id="authForm" autocomplete="off">
+                <div class="form-group"><label>Email</label><input type="email" id="adminEmail" placeholder="admin@company.com" autocomplete="off" required></div>
+                <div class="form-group"><label>Password</label><input type="password" id="adminPassword" placeholder="Enter password" autocomplete="new-password" required></div>
+                <button type="submit" class="btn btn-primary" id="btnAuth">Sign In</button>
+                <p id="authStatus" class="auth-note"></p>
+            </form>
+        </div>
+    </div>
+    <div class="container" id="adminPanel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom: 30px;">
+            <h1 style="margin:0;">Event Control Center</h1>
+            <button type="button" class="btn btn-outline" id="btnSignOut" style="max-width: 180px;">Sign Out</button>
+        </div>
+        
+        <!-- STEP 1: SCHEDULE EVENT -->
+        <div class="admin-box">
+            <h3>1. Schedule New Event</h3>
+            <form id="eForm">
+                <!-- Event Type Selection -->
+                <div class="form-group">
+                    <label>Event Type</label>
+                    <div style="display: flex; gap: 20px;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                            <input type="radio" name="eventType" value="base-game" checked onchange="toggleEventFields()"> Base Game
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                            <input type="radio" name="eventType" value="external" onchange="toggleEventFields()"> External Event (Quiz, etc.)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Base Game Fields -->
+                <div id="baseGameFields">
+                    <div class="form-group">
+                        <label>Select Game</label>
+                        <select id="egame">
+                            <option value="Bingo">Bingo</option>
+                            <option value="Word Trial">Word Trial</option>
+                            <option value="Clue Cascade">Clue Cascade</option>
+                            <option value="Family Feud">Family Feud</option>
+                            <option value="Anagram">Anagram</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- External Event Fields -->
+                <div id="externalEventFields" style="display: none;">
+                    <div class="form-group">
+                        <label>Event Category (e.g. Quiz, Webinar, Workshop)</label>
+                        <input type="text" id="ecategory" placeholder="e.g. Quiz">
+                    </div>
+                    <div class="form-group">
+                        <label>Platform Links</label>
+                        <p style="margin: 4px 0 10px; color:#64748b; font-size:0.85rem;">Optional. Add one or more platform names and links only if needed.</p>
+                        <div id="platformLinks">
+                            <div class="dynamic-row" style="margin-bottom: 10px;">
+                                <input type="text" class="p-platform" placeholder="Platform Name (e.g. Google Meet)">
+                                <input type="url" class="p-link" placeholder="Link URL">
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline" style="margin-bottom: 15px;" onclick="addPlatformLink()">+ Add Another Platform Link</button>
+                    </div>
+                </div>
+
+                <!-- Common Fields -->
+                <div class="form-group"><label>Event Title (e.g. IPL Trivia Clash)</label><input type="text" id="etitle" required></div>
+                <div class="dynamic-row">
+                    <div class="form-group" style="flex:1"><label>Date</label><input type="date" id="edate" required></div>
+                    <div class="form-group" style="flex:1"><label>Time</label><input type="time" id="etime" required></div>
+                </div>
+                <div id="textRulesField" class="form-group"><label>Rulebook / Event Details (Copy Paste)</label><textarea id="erules" rows="6"></textarea></div>
+                <button type="submit" class="btn btn-primary" id="btnEvent">Create Event</button>
+            </form>
+        </div>
+
+        <!-- STEP 2: ADD PRIZES TO EVENT -->
+        <div class="admin-box asset-section">
+            <h3>2. Add Prizes to Event</h3>
+            <p class="asset-caption">Add multiple prize tiers cleanly and review existing entries before saving.</p>
+            <form id="pForm">
+                <div class="form-group">
+                    <label>Select Target Event</label>
+                    <select id="pEventId" required onchange="previewExistingPrizes()"><option disabled selected>Loading events...</option></select>
+                    <div id="pExistingPreview" class="asset-preview"></div>
+                </div>
+                <div id="prizeRows" class="asset-rows">
+                    <div class="asset-row">
+                        <input type="text" class="p-tier" placeholder="Tier (e.g. Full House)" required>
+                        <input type="text" class="p-name" placeholder="Prize (e.g. ₹2000 Voucher)" required>
+                        <button type="button" class="btn btn-outline asset-btn" onclick="removeAssetRow(this)">Remove</button>
+                    </div>
+                </div>
+                <div class="asset-toolbar">
+                    <button type="button" class="btn btn-outline" onclick="addPrizeRow()">+ Add Another Prize Tier</button>
+                    <button type="submit" class="btn btn-primary" id="btnPrize">Save Prizes</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 3: DECLARE WINNERS -->
+        <div class="admin-box asset-section">
+            <h3>3. Declare Event Winners</h3>
+            <p class="asset-caption">Declare all winners in one pass and keep each row easy to read and edit.</p>
+            <form id="wForm">
+                <div class="form-group">
+                    <label>Select Completed Event</label>
+                    <select id="wEventId" required onchange="onWinnerEventChange()"><option disabled selected>Loading events...</option></select>
+                    <div id="wExistingPreview" class="asset-preview"></div>
+                </div>
+                <div id="winnerRows" class="asset-rows">
+                    <div class="asset-row">
+                        <input type="text" class="w-name" placeholder="Winner's Name" required>
+                        <select class="w-tier" required disabled>
+                            <option value="" selected disabled>Pick event, then select prize</option>
+                        </select>
+                        <button type="button" class="btn btn-outline asset-btn" onclick="removeAssetRow(this)">Remove</button>
+                    </div>
+                </div>
+                <div class="asset-toolbar">
+                    <button type="button" class="btn btn-outline" onclick="addWinnerRow()">+ Add Another Winner</button>
+                    <button type="submit" class="btn btn-primary" id="btnWinner">Publish Winners</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 4: DELETE EVENT -->
+        <div class="admin-box" style="border-top: 4px solid #dc3545;">
+            <h3 style="color: #dc3545;">4. Delete Event (Trial or Mistake)</h3>
+            <p style="color: #666; font-size: 0.9rem; margin-bottom: 20px;">⚠️ This will permanently delete the event and all associated data (prizes, winners).</p>
+            <div class="form-group">
+                <label>Select Event to Delete</label>
+                <select id="dEventId" required><option disabled selected>Loading events...</option></select>
+            </div>
+            <button type="button" class="btn" style="background: #dc3545; color: white; width: 100%;" onclick="deleteEvent()" id="btnDelete">Delete Event Permanently</button>
+        </div>
+
+        <!-- STEP 5: MINI-GAMES ADMIN -->
+        <div class="admin-box" style="border-top: 4px solid #5b6ef5;">
+            <h3>5. Mini-Games Admin</h3>
+            <p style="color:#666; font-size:0.9rem; margin-bottom:14px;">Manage mini-game leaderboard entries, clean test data, and moderate player rankings.</p>
+
+            <div class="dynamic-row" style="margin-bottom:12px;">
+                <select id="mgGameFilter" style="max-width:240px;">
+                    <option value="all">All Games</option>
+                    <option value="sudoku">Sudoku</option>
+                    <option value="zip">Zip</option>
+                    <option value="cross">Cross</option>
+                    <option value="simon">Simon</option>
+                    <option value="tap">Tap</option>
+                    <option value="reaction">Reaction</option>
+                    <option value="pairs">Pairs</option>
+                    <option value="math">Math</option>
+                </select>
+                <button type="button" class="btn btn-outline" onclick="loadMiniGamesAdmin()">Refresh View</button>
+                <button type="button" class="btn btn-outline" onclick="clearMiniLeaderboardForGame()">Clear Selected Game</button>
+                <button type="button" class="btn" style="background:#dc3545;color:white;" onclick="clearAllMiniLeaderboards()">Clear All Leaderboards</button>
+            </div>
+
+            <div class="dynamic-row" style="margin-bottom:12px;">
+                <input type="text" id="mgSearchName" placeholder="Search participant name">
+                <select id="mgViewLimit" style="max-width:220px;">
+                    <option value="5" selected>Show Latest 5</option>
+                    <option value="10">Show Latest 10</option>
+                    <option value="25">Show Latest 25</option>
+                    <option value="50">Show Latest 50</option>
+                    <option value="all">Show All</option>
+                </select>
+            </div>
+
+            <div class="dynamic-row" style="margin-bottom:12px;">
+                <input type="text" id="mgPlayerName" placeholder="Player name to remove from all mini-game leaderboards">
+                <button type="button" class="btn btn-outline" onclick="removeMiniPlayerEverywhere()">Remove Player</button>
+            </div>
+
+            <p id="mgResultMeta" style="font-size:0.85rem; color:#64748b; margin-bottom:10px;">Showing latest entries.</p>
+
+            <div style="overflow-x:auto; border:1px solid #e3e8fb; border-radius:10px;">
+                <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+                    <thead style="background:#f5f7ff;">
+                        <tr>
+                            <th style="text-align:left; padding:10px;">Game</th>
+                            <th style="text-align:left; padding:10px;">Player</th>
+                            <th style="text-align:left; padding:10px;">Score</th>
+                            <th style="text-align:left; padding:10px;">Recorded</th>
+                            <th style="text-align:left; padding:10px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mgLeaderboardRows"></tbody>
+                </table>
+            </div>
+
+            <div class="dynamic-row" style="margin-top:12px;">
+                <button type="button" class="btn btn-outline" onclick="exportMiniLeaderboards()">Export Leaderboards JSON</button>
+                <button type="button" class="btn btn-outline" onclick="importMiniLeaderboards()">Import Leaderboards JSON</button>
+            </div>
+            <textarea id="mgJsonBox" rows="4" placeholder="Exported JSON appears here, or paste JSON to import" style="margin-top:10px;"></textarea>
+        </div>
+
+        <!-- STEP 6: LIVE QUIZ CONTROL -->
+        <div class="admin-box" style="border-top: 4px solid #1e4ed8;">
+            <h3>6. Live Quiz Control</h3>
+            <p style="color:#666; font-size:0.9rem; margin-bottom:16px;">Open the quiz builder after admin sign-in. Live quiz rooms appear in the Loot Room only.</p>
+            <div class="dynamic-row" style="flex-wrap:wrap;">
+                <a class="btn btn-primary" href="quiz-admin.html" style="max-width:240px; text-decoration:none; display:inline-flex; justify-content:center; align-items:center;">Open Quiz Builder</a>
+                <a class="btn btn-outline" href="loot-room.html" style="max-width:240px; text-decoration:none; display:inline-flex; justify-content:center; align-items:center;">Preview Loot Room</a>
+            </div>
+        </div>
+
+        <!-- Removed Step 6 as it is now integrated into Step 2 and Step 3 -->
+    </div>
+
+    <script type="module">
+        import { db, auth, rtdb } from './js/firebase-config.js';
+        import { injectNavbar } from './js/navbar.js';
+        import { collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, where } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+        import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+        import { ref as rtdbRef, get, set } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
+
+        injectNavbar();
+
+        const ADMIN_EMAIL_ALLOWLIST = [
+            'goyalshivin@gmail.com'
+        ];
+
+        const authContainer = document.getElementById('authContainer');
+        const adminContainer = document.getElementById('adminPanel');
+        const authForm = document.getElementById('authForm');
+        const authStatus = document.getElementById('authStatus');
+        const btnAuth = document.getElementById('btnAuth');
+        const btnSignOut = document.getElementById('btnSignOut');
+
+        function setAuthStatus(message, isError = false) {
+            authStatus.innerText = message;
+            authStatus.style.color = isError ? '#b91c1c' : '#64748b';
+        }
+
+        function isAllowedAdmin(user) {
+            if (!user || !user.email) return false;
+            return ADMIN_EMAIL_ALLOWLIST.includes(user.email.toLowerCase());
+        }
+
+        function setAdminUiVisible(visible) {
+            authContainer.style.display = visible ? 'none' : 'block';
+            adminContainer.style.display = visible ? 'block' : 'none';
+        }
+
+        authForm.onsubmit = async (event) => {
+            event.preventDefault();
+            btnAuth.innerText = 'Signing In...';
+            btnAuth.disabled = true;
+            setAuthStatus('');
+
+            const email = document.getElementById('adminEmail').value.trim();
+            const password = document.getElementById('adminPassword').value;
+
+            try {
+                const creds = await signInWithEmailAndPassword(auth, email, password);
+                if (!isAllowedAdmin(creds.user)) {
+                    await signOut(auth);
+                    throw new Error('This account is not in the admin allowlist. Update ADMIN_EMAIL_ALLOWLIST in admin.html.');
+                }
+            } catch (error) {
+                setAuthStatus(error.message || 'Sign-in failed.', true);
+            } finally {
+                btnAuth.innerText = 'Sign In';
+                btnAuth.disabled = false;
+            }
+        };
+
+        btnSignOut.onclick = async () => {
+            await signOut(auth);
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            let activeUser = user;
+            if (!activeUser && isLocalhost) {
+                activeUser = { email: 'goyalshivin@gmail.com' };
+            }
+
+            if (!isAllowedAdmin(activeUser)) {
+                setAdminUiVisible(false);
+                if (user) {
+                    setAuthStatus('Signed in, but this email is not authorized for admin access.', true);
+                } else {
+                    setAuthStatus('');
+                }
+                return;
+            }
+
+            setAdminUiVisible(true);
+            setAuthStatus(isLocalhost && !user ? 'Development Mode: Automatically authenticated as developer' : '');
+            await loadDropdowns();
+        });
+
+        // Toggle Event Type Fields
+        window.toggleEventFields = () => {
+            const eventType = document.querySelector('input[name="eventType"]:checked').value;
+            const baseGameFields = document.getElementById('baseGameFields');
+            const externalFields = document.getElementById('externalEventFields');
+            const platformInputs = document.querySelectorAll('.p-platform, .p-link');
+            const textRulesField = document.getElementById('textRulesField');
+            
+            if (eventType === 'base-game') {
+                baseGameFields.style.display = 'block';
+                externalFields.style.display = 'none';
+                textRulesField.style.display = 'block';
+                document.getElementById('ecategory').required = false;
+                platformInputs.forEach((input) => {
+                    input.required = false;
+                });
+            } else {
+                baseGameFields.style.display = 'none';
+                externalFields.style.display = 'block';
+                textRulesField.style.display = 'none';
+                document.getElementById('ecategory').required = true;
+                platformInputs.forEach((input) => {
+                    input.required = false;
+                });
+            }
+        };
+
+        toggleEventFields();
+
+        // Add Platform Link Row
+        window.addPlatformLink = () => {
+            const div = document.createElement('div');
+            div.className = 'dynamic-row';
+            div.style.marginBottom = '10px';
+            div.innerHTML = `<input type="text" class="p-platform" placeholder="Platform Name (e.g. Menti)" required><input type="url" class="p-link" placeholder="Link URL" required>`;
+            document.getElementById('platformLinks').appendChild(div);
+        };
+
+        // File Upload Helper
+
+
+        // Image Upload functionality has been removed. Images are generated automatically using DiceBear graphics.
+
+        // Load Events into Dropdowns
+        function setEventDropdowns(optionsHtml) {
+            document.getElementById('pEventId').innerHTML = optionsHtml;
+            document.getElementById('wEventId').innerHTML = optionsHtml;
+            document.getElementById('dEventId').innerHTML = optionsHtml;
+        }
+
+        function escapeHtmlAttr(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function cleanEventNameLabel(value) {
+            return String(value || '')
+                .replace(/\s*\[[^\]]*\]\s*$/i, '')
+                .replace(/,\s*\d+\s*prizes?\s*,\s*\d+\s*winners?\s*$/i, '')
+                .replace(/\s*\((bingo|word\s*trial|clue\s*cascade|family\s*feud|anagram|external|game)\)\s*$/i, '')
+                .trim();
+        }
+
+        function getSelectedEventName(selectId) {
+            const select = document.getElementById(selectId);
+            const option = select?.options?.[select.selectedIndex];
+            if (!option) return 'Untitled Event';
+            return cleanEventNameLabel(option.dataset.eventTitle || option.text || 'Untitled Event');
+        }
+
+        async function loadDropdowns() {
+            setEventDropdowns('<option disabled selected>Loading events...</option>');
+
+            try {
+                // Fetch all prizes and winners to count them
+                const prizeSnap = await getDocs(collection(db, "prizes"));
+                const winnerSnap = await getDocs(collection(db, "winners"));
+                
+                const prizeCounts = {};
+                prizeSnap.forEach(doc => {
+                    const eid = doc.data().eventId;
+                    prizeCounts[eid] = (prizeCounts[eid] || 0) + 1;
+                });
+                
+                const winnerCounts = {};
+                winnerSnap.forEach(doc => {
+                    const eid = doc.data().eventId;
+                    winnerCounts[eid] = (winnerCounts[eid] || 0) + 1;
+                });
+
+                let snapshot;
+                try {
+                    // Primary query: keeps most recent events first.
+                    snapshot = await getDocs(query(collection(db, "events"), orderBy("date", "desc")));
+                } catch (primaryError) {
+                    console.warn('Primary event query failed, retrying without ordering:', primaryError);
+                    snapshot = await getDocs(collection(db, "events"));
+                }
+
+                if (!snapshot || snapshot.empty) {
+                    setEventDropdowns('<option disabled selected>No events found</option>');
+                    return;
+                }
+
+                let options = '<option disabled selected>Select an Event</option>';
+                snapshot.forEach((docItem) => {
+                    const data = docItem.data();
+                    const eventLabel = data.type === 'external' ? (data.category || 'External') : (data.game || 'Game');
+                    const eventTitle = data.title || 'Untitled Event';
+                    
+                    const pCount = prizeCounts[docItem.id] || 0;
+                    const wCount = winnerCounts[docItem.id] || 0;
+                    
+                    let countText = "";
+                    if (pCount > 0 || wCount > 0) {
+                        countText = ` [${pCount} Prizes, ${wCount} Winners]`;
+                    } else {
+                        countText = ` [Empty]`;
+                    }
+                    
+                    options += `<option value="${docItem.id}" data-event-title="${escapeHtmlAttr(eventTitle)}">${eventTitle} (${eventLabel})${countText}</option>`;
+                });
+                setEventDropdowns(options);
+            } catch (error) {
+                console.error('Unable to load events for admin dropdowns:', error);
+                setEventDropdowns('<option disabled selected>Unable to load events</option>');
+            }
+        }
+        setAdminUiVisible(false);
+
+        // Mini-Games Leaderboard Admin (local leaderboard moderation)
+        const MINI_LB_KEY = 'myhq_mini_game_leaderboards';
+        const MINI_UNITS = {
+            sudoku: 's',
+            zip: 's',
+            cross: 's',
+            simon: 'rounds',
+            tap: 's',
+            reaction: 'ms',
+            pairs: 's',
+            math: 's'
+        };
+
+        const MG_RULES = {
+            sudoku: { descending: false },
+            zip: { descending: false },
+            cross: { descending: false },
+            simon: { descending: true },
+            tap: { descending: false },
+            reaction: { descending: false },
+            pairs: { descending: false },
+            math: { descending: false }
+        };
+
+        function readMiniLeaderboards() {
+            try {
+                return JSON.parse(localStorage.getItem(MINI_LB_KEY) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function writeMiniLeaderboards(payload) {
+            localStorage.setItem(MINI_LB_KEY, JSON.stringify(payload));
+        }
+
+        function normalizeGameOrder(gameKeys) {
+            const order = ['sudoku', 'zip', 'cross', 'simon', 'tap', 'reaction', 'pairs', 'math'];
+            return order.filter((g) => gameKeys.includes(g));
+        }
+
+        function scoreSortFn(game) {
+            const rules = MG_RULES[game] || { descending: false };
+            return (a, b) => (rules.descending ? b.score - a.score : a.score - b.score);
+        }
+
+        function getMiniViewLimit() {
+            const raw = document.getElementById('mgViewLimit')?.value || '5';
+            if (raw === 'all') return Number.POSITIVE_INFINITY;
+            const parsed = Number(raw);
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : 5;
+        }
+
+        function entryKey(entry) {
+            return [
+                (entry.name || '').trim().toLowerCase(),
+                Number(entry.score || 0),
+                Number(entry.ts || entry.timestamp || 0)
+            ].join('|');
+        }
+
+        function mergeGameEntry(store, game, entry) {
+            if (!game) return;
+            if (!store[game]) store[game] = [];
+            const key = entryKey(entry);
+            if (store[game].some((existing) => entryKey(existing) === key)) return;
+            store[game].push(entry);
+        }
+
+        window.loadMiniGamesAdmin = async () => {
+            const filter = document.getElementById('mgGameFilter').value;
+            const searchName = (document.getElementById('mgSearchName')?.value || '').trim().toLowerCase();
+            const viewLimit = getMiniViewLimit();
+            const tbody = document.getElementById('mgLeaderboardRows');
+            const meta = document.getElementById('mgResultMeta');
+            tbody.innerHTML = '<tr><td colspan="5" style="padding:12px; color:#666;">Loading leaderboards...</td></tr>';
+            if (meta) meta.innerText = 'Loading entries...';
+            const mergedData = {};
+            
+            try {
+                // Load from Firestore first
+                const scoresSnap = await getDocs(query(collection(db, 'mini_game_scores')));
+
+                scoresSnap.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    mergeGameEntry(mergedData, data.game, {
+                        id: docSnap.id,
+                        name: data.name || 'Player',
+                        score: Number(data.score || 0),
+                        ts: Number(data.timestamp || 0),
+                        source: 'firestore'
+                    });
+                });
+            } catch (err) {
+                console.warn('Firestore read failed:', err);
+            }
+
+            try {
+                // Merge from RTDB
+                const fbRefPath = rtdbRef(rtdb, 'leaderboards');
+                const snapshot = await get(fbRefPath);
+                
+                if (snapshot.exists()) {
+                    const fbData = snapshot.val();
+                    Object.keys(fbData || {}).forEach((game) => {
+                        const scores = fbData[game]?.scores || {};
+                        Object.entries(scores).forEach(([key, val]) => {
+                            mergeGameEntry(mergedData, game, {
+                                id: key,
+                                name: val.name || 'Player',
+                                score: Number(val.score || 0),
+                                ts: Number(val.timestamp || 0),
+                                source: 'rtdb'
+                            });
+                        });
+                    });
+                }
+            } catch (err) {
+                console.warn('RTDB read failed:', err);
+            }
+
+            try {
+                // Merge from localStorage for older offline scores
+                const data = readMiniLeaderboards();
+                Object.keys(data).forEach((game) => {
+                    const entries = Array.isArray(data[game]) ? data[game] : [];
+                    entries.forEach((entry, idx) => {
+                        mergeGameEntry(mergedData, game, {
+                            id: String(idx),
+                            name: entry.name || 'Player',
+                            score: Number(entry.score || 0),
+                            ts: Number(entry.ts || Date.now()),
+                            source: 'localStorage'
+                        });
+                    });
+                });
+            } catch (err) {
+                console.warn('localStorage read failed:', err);
+            }
+
+            const keys = normalizeGameOrder(Object.keys(mergedData));
+            const gameKeys = filter === 'all' ? keys : keys.filter((k) => k === filter);
+            const flattenedEntries = [];
+
+            gameKeys.forEach((game) => {
+                const entries = (mergedData[game] || []).slice();
+                entries.forEach((entry) => {
+                    flattenedEntries.push({ game, ...entry });
+                });
+            });
+
+            const filteredEntries = flattenedEntries
+                .filter((entry) => {
+                    if (!searchName) return true;
+                    return (entry.name || '').toLowerCase().includes(searchName);
+                })
+                .sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
+
+            const limitedEntries = Number.isFinite(viewLimit)
+                ? filteredEntries.slice(0, viewLimit)
+                : filteredEntries;
+
+            const rows = limitedEntries.map((entry) => {
+                const dt = entry.ts ? new Date(entry.ts).toLocaleString() : '--';
+                const unit = MINI_UNITS[entry.game] || 'pts';
+                const storageType = entry.source || 'localStorage';
+                return `
+                    <tr style="border-top:1px solid #edf0fa;">
+                        <td style="padding:10px; text-transform:capitalize;">${entry.game}</td>
+                        <td style="padding:10px;">${entry.name || 'Player'}</td>
+                        <td style="padding:10px;">${entry.score} ${unit}</td>
+                        <td style="padding:10px;">${dt}</td>
+                        <td style="padding:10px;">
+                            <button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick='deleteMiniLeaderboardEntry("${storageType}", "${entry.game}", ${JSON.stringify(entry.id)}, ${JSON.stringify(entry.name || 'Player')}, ${entry.score}, ${entry.ts || Date.now()})'>Remove</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (!rows.length) {
+                const noResultMsg = searchName
+                    ? 'No participants matched your search for selected filter.'
+                    : 'No leaderboard entries found for selected filter.';
+                tbody.innerHTML = `<tr><td colspan="5" style="padding:12px; color:#666;">${noResultMsg}</td></tr>`;
+                if (meta) meta.innerText = 'Showing 0 entries.';
+                return;
+            }
+
+            tbody.innerHTML = rows.join('');
+            if (meta) {
+                const limitText = Number.isFinite(viewLimit) ? `latest ${Math.min(viewLimit, filteredEntries.length)}` : 'all';
+                meta.innerText = `Showing ${limitedEntries.length} of ${filteredEntries.length} ${limitText === 'all' ? 'entries' : `(${limitText})`}.`;
+            }
+        };
+
+        window.deleteMiniLeaderboardEntry = async (storageType, game, identifier, name, score, ts) => {
+            const normalizedName = (name || '').trim().toLowerCase();
+            const numericScore = Number(score);
+            const numericTimestamp = Number(ts);
+
+            if (storageType === 'firestore') {
+                try {
+                    await deleteDoc(doc(db, 'mini_game_scores', identifier));
+                } catch (err) {
+                    console.error('Error deleting from Firestore:', err);
+                    alert('Error deleting entry from Firestore.');
+                    return;
+                }
+            } else if (storageType === 'rtdb') {
+                try {
+                    const fbRefPath = rtdbRef(rtdb, `leaderboards/${game}/scores/${identifier}`);
+                    await set(fbRefPath, null);
+                } catch (err) {
+                    console.error('Error deleting from RTDB:', err);
+                    alert('Error deleting entry from RTDB.');
+                    return;
+                }
+            } else if (storageType === 'localStorage') {
+                const data = readMiniLeaderboards();
+                if (!Array.isArray(data[game])) return;
+                data[game].splice(Number(identifier), 1);
+                writeMiniLeaderboards(data);
+            }
+
+            try {
+                const scoresSnap = await getDocs(collection(db, 'mini_game_scores'));
+                for (const docSnap of scoresSnap.docs) {
+                    const data = docSnap.data();
+                    if (
+                        data.game === game &&
+                        (data.name || '').trim().toLowerCase() === normalizedName &&
+                        Number(data.score) === numericScore &&
+                        Number(data.timestamp || 0) === numericTimestamp
+                    ) {
+                        await deleteDoc(doc(db, 'mini_game_scores', docSnap.id));
+                    }
+                }
+            } catch (err) {
+                console.warn('Firestore cleanup failed:', err);
+            }
+
+
+            try {
+                const data = readMiniLeaderboards();
+                if (Array.isArray(data[game])) {
+                    data[game] = data[game].filter((entry) => !(
+                        (entry.name || '').trim().toLowerCase() === normalizedName &&
+                        Number(entry.score) === numericScore &&
+                        Number(entry.ts || entry.timestamp || 0) === numericTimestamp
+                    ));
+                    writeMiniLeaderboards(data);
+                }
+            } catch (err) {
+                console.warn('localStorage cleanup failed:', err);
+            }
+
+            loadMiniGamesAdmin();
+        };
+
+        window.clearMiniLeaderboardForGame = async () => {
+            const game = document.getElementById('mgGameFilter').value;
+            if (game === 'all') {
+                alert('Select one specific game to clear, or use Clear All Leaderboards.');
+                return;
+            }
+            const ok = window.confirm(`Clear all leaderboard entries for ${game}?`);
+            if (!ok) return;
+            
+            try {
+                // Clear from Firestore
+                const scoresSnap = await getDocs(query(collection(db, 'mini_game_scores'), where('game', '==', game)));
+                const deletes = scoresSnap.docs.map((docSnap) => deleteDoc(doc(db, 'mini_game_scores', docSnap.id)));
+                await Promise.all(deletes);
+            } catch (err) {
+                console.warn('Firestore clear failed:', err);
+            }
+            
+            try {
+                // Clear from RTDB
+                const fbRefPath = rtdbRef(rtdb, `leaderboards/${game}/scores`);
+                await set(fbRefPath, null);
+            } catch (err) {
+                console.warn('RTDB clear failed:', err);
+            }
+            
+            // Clear from localStorage
+            const data = readMiniLeaderboards();
+            data[game] = [];
+            writeMiniLeaderboards(data);
+            loadMiniGamesAdmin();
+        };
+
+        window.clearAllMiniLeaderboards = async () => {
+            const ok = window.confirm('Clear all mini-game leaderboards? This cannot be undone.');
+            if (!ok) return;
+            
+            try {
+                // Clear all from Firestore
+                const scoresSnap = await getDocs(collection(db, 'mini_game_scores'));
+                const deletes = scoresSnap.docs.map((docSnap) => deleteDoc(doc(db, 'mini_game_scores', docSnap.id)));
+                await Promise.all(deletes);
+            } catch (err) {
+                console.warn('Firestore clear all failed:', err);
+            }
+            
+            try {
+                // Clear from RTDB
+                const fbRefPath = rtdbRef(rtdb, 'leaderboards');
+                await set(fbRefPath, null);
+            } catch (err) {
+                console.warn('RTDB clear all failed:', err);
+            }
+            
+            // Clear from localStorage
+            writeMiniLeaderboards({});
+            loadMiniGamesAdmin();
+        };
+
+        window.removeMiniPlayerEverywhere = async () => {
+            const player = (document.getElementById('mgPlayerName').value || '').trim().toLowerCase();
+            if (!player) {
+                alert('Enter a player name first.');
+                return;
+            }
+            const ok = window.confirm(`Remove all entries for "${player}"?`);
+            if (!ok) return;
+            
+            try {
+                const scoresSnap = await getDocs(collection(db, 'mini_game_scores'));
+                for (const docSnap of scoresSnap.docs) {
+                    const data = docSnap.data();
+                    if ((data.name || '').trim().toLowerCase() === player) {
+                        await deleteDoc(doc(db, 'mini_game_scores', docSnap.id));
+                    }
+                }
+            } catch (err) {
+                console.warn('Firestore player removal partially failed:', err);
+            }
+            
+            try {
+                // Try to remove from RTDB
+                const fbRefPath = rtdbRef(rtdb, 'leaderboards');
+                const snapshot = await get(fbRefPath);
+                if (snapshot.exists()) {
+                    const fbData = snapshot.val();
+                    const deletions = [];
+                    Object.keys(fbData || {}).forEach((game) => {
+                        const scores = fbData[game]?.scores || {};
+                        Object.keys(scores).forEach((scoreKey) => {
+                            if ((scores[scoreKey].name || '').trim().toLowerCase() === player) {
+                                deletions.push(set(rtdbRef(rtdb, `leaderboards/${game}/scores/${scoreKey}`), null));
+                            }
+                        });
+                    });
+                    await Promise.all(deletions);
+                }
+            } catch (err) {
+                console.warn('RTDB player removal partially failed:', err);
+            }
+            
+            // Also remove from localStorage
+            const data = readMiniLeaderboards();
+            Object.keys(data).forEach((game) => {
+                const entries = Array.isArray(data[game]) ? data[game] : [];
+                data[game] = entries.filter((entry) => (entry.name || '').trim().toLowerCase() !== player);
+            });
+            writeMiniLeaderboards(data);
+            loadMiniGamesAdmin();
+        };
+
+        window.exportMiniLeaderboards = () => {
+            const data = readMiniLeaderboards();
+            document.getElementById('mgJsonBox').value = JSON.stringify(data, null, 2);
+        };
+
+        window.importMiniLeaderboards = () => {
+            const raw = document.getElementById('mgJsonBox').value.trim();
+            if (!raw) {
+                alert('Paste JSON data first.');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+                    throw new Error('Invalid format');
+                }
+                writeMiniLeaderboards(parsed);
+                loadMiniGamesAdmin();
+            } catch {
+                alert('Invalid JSON.');
+            }
+        };
+
+        document.getElementById('mgGameFilter')?.addEventListener('change', () => loadMiniGamesAdmin());
+        document.getElementById('mgSearchName')?.addEventListener('input', () => loadMiniGamesAdmin());
+        document.getElementById('mgViewLimit')?.addEventListener('change', () => loadMiniGamesAdmin());
+
+        loadMiniGamesAdmin();
+
+        // Dynamic Rows Logic
+        window.removeAssetRow = (btn) => {
+            const rowsContainer = btn.closest('.asset-rows');
+            if (!rowsContainer) return;
+
+            const rows = rowsContainer.querySelectorAll('.asset-row');
+            if (rows.length <= 1) {
+                alert('At least one row is required.');
+                return;
+            }
+
+            btn.closest('.asset-row')?.remove();
+        };
+
+        window.addPrizeRow = () => {
+            const div = document.createElement('div');
+            div.className = 'asset-row';
+            div.innerHTML = `<input type="text" class="p-tier" placeholder="Tier" required><input type="text" class="p-name" placeholder="Prize Name" required><button type="button" class="btn btn-outline asset-btn" onclick="removeAssetRow(this)">Remove</button>`;
+            document.getElementById('prizeRows').appendChild(div);
+        };
+
+        window.addWinnerRow = () => {
+            const div = document.createElement('div');
+            div.className = 'asset-row';
+            div.innerHTML = `<input type="text" class="w-name" placeholder="Winner's Name" required><select class="w-tier" required disabled><option value="" selected disabled>Pick event, then select prize</option></select><button type="button" class="btn btn-outline asset-btn" onclick="removeAssetRow(this)">Remove</button>`;
+            document.getElementById('winnerRows').appendChild(div);
+            syncWinnerPrizeOptions();
+        };
+
+        function dedupePrizeOptions(prizes) {
+            const seen = new Set();
+            const output = [];
+            prizes.forEach((p) => {
+                const tier = (p.tier || '').trim();
+                const name = (p.name || '').trim();
+                const value = [tier, name].filter(Boolean).join(' - ') || name || tier;
+                if (!value) return;
+                const key = value.toLowerCase();
+                if (seen.has(key)) return;
+                seen.add(key);
+                output.push(value);
+            });
+            return output;
+        }
+
+        async function syncWinnerPrizeOptions() {
+            const eventId = document.getElementById('wEventId').value;
+            const prizeSelects = document.querySelectorAll('.w-tier');
+            const publishBtn = document.getElementById('btnWinner');
+
+            if (!eventId) {
+                prizeSelects.forEach((select) => {
+                    select.innerHTML = '<option value="" selected disabled>Pick event, then select prize</option>';
+                    select.disabled = true;
+                });
+                publishBtn.disabled = true;
+                return;
+            }
+
+            try {
+                const snap = await getDocs(query(collection(db, "prizes"), where("eventId", "==", eventId)));
+                const options = dedupePrizeOptions(snap.docs.map((docItem) => docItem.data()));
+
+                if (!options.length) {
+                    prizeSelects.forEach((select) => {
+                        select.innerHTML = '<option value="" selected disabled>No prizes found. Add prizes first.</option>';
+                        select.disabled = true;
+                    });
+                    publishBtn.disabled = true;
+                    return;
+                }
+
+                const optionsHtml = ['<option value="" disabled selected>Select Prize Won</option>']
+                    .concat(options.map((optionValue) => `<option value="${optionValue.replace(/"/g, '&quot;')}">${optionValue}</option>`))
+                    .join('');
+
+                prizeSelects.forEach((select) => {
+                    const previousValue = select.value;
+                    select.innerHTML = optionsHtml;
+                    select.disabled = false;
+                    if (previousValue && options.includes(previousValue)) {
+                        select.value = previousValue;
+                    }
+                });
+                publishBtn.disabled = false;
+            } catch (error) {
+                console.error('Unable to load prize options for winner form:', error);
+                prizeSelects.forEach((select) => {
+                    select.innerHTML = '<option value="" selected disabled>Unable to load prizes</option>';
+                    select.disabled = true;
+                });
+                publishBtn.disabled = true;
+            }
+        }
+
+        window.onWinnerEventChange = async () => {
+            await Promise.all([
+                previewExistingWinners(),
+                syncWinnerPrizeOptions()
+            ]);
+        };
+
+        window.deleteIndividualAsset = async (collectionName, docId) => {
+            const confirm = window.confirm(`Are you sure you want to delete this ${collectionName === 'prizes' ? 'prize' : 'winner'}?`);
+            if (!confirm) return;
+            
+            try {
+                await deleteDoc(doc(db, collectionName, docId));
+                // Refresh the inline previews directly
+                if (collectionName === 'prizes') {
+                    previewExistingPrizes();
+                } else {
+                    previewExistingWinners();
+                }
+            } catch (error) {
+                alert("Error deleting asset: " + error.message);
+            }
+        };
+
+        window.previewExistingPrizes = async () => {
+            const eventId = document.getElementById('pEventId').value;
+            const container = document.getElementById('pExistingPreview');
+            if (!eventId) return;
+
+            container.innerHTML = '<em>Loading existing prizes...</em>';
+            try {
+                const snap = await getDocs(query(collection(db, "prizes"), where("eventId", "==", eventId)));
+                if (snap.empty) {
+                    container.innerHTML = '<em>No prizes added yet for this event.</em>';
+                    return;
+                }
+                
+                let html = '<div class="asset-preview-title">Already Added Prizes</div>';
+                snap.forEach(doc => {
+                    const p = doc.data();
+                    html += `
+                        <div class="asset-preview-item">
+                            <div><strong>${p.name}</strong> <span class="asset-preview-meta">(${p.tier})</span></div>
+                            <button type="button" class="btn" style="background:#dc3545; color:white; padding:6px 10px; font-size:0.75rem; width:auto; min-width:0;" onclick="deleteIndividualAsset('prizes', '${doc.id}')">Delete</button>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML = '<em style="color:#dc3545;">Error loading existing prizes.</em>';
+            }
+        };
+
+        window.previewExistingWinners = async () => {
+            const eventId = document.getElementById('wEventId').value;
+            const container = document.getElementById('wExistingPreview');
+            if (!eventId) return;
+
+            container.innerHTML = '<em>Loading existing winners...</em>';
+            try {
+                const snap = await getDocs(query(collection(db, "winners"), where("eventId", "==", eventId)));
+                if (snap.empty) {
+                    container.innerHTML = '<em>No winners declared yet for this event.</em>';
+                    return;
+                }
+                
+                let html = '<div class="asset-preview-title">Already Declared Winners</div>';
+                snap.forEach(doc => {
+                    const w = doc.data();
+                    html += `
+                        <div class="asset-preview-item">
+                            <div><strong>${w.name}</strong> <span class="asset-preview-meta">(${w.tier})</span></div>
+                            <button type="button" class="btn" style="background:#dc3545; color:white; padding:6px 10px; font-size:0.75rem; width:auto; min-width:0;" onclick="deleteIndividualAsset('winners', '${doc.id}')">Delete</button>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML = '<em style="color:#dc3545;">Error loading existing winners.</em>';
+            }
+        };
+
+        // Delete Event Function
+        window.deleteEvent = async () => {
+            const eventId = document.getElementById('dEventId').value;
+            if (!eventId) {
+                alert("Please select an event to delete.");
+                return;
+            }
+
+            const confirm = window.confirm("Are you sure you want to permanently delete this event and all associated prizes and winners? This cannot be undone.");
+            if (!confirm) return;
+
+            const btn = document.getElementById('btnDelete');
+            btn.innerText = "Deleting...";
+            btn.disabled = true;
+
+            try {
+                // Delete the event
+                await deleteDoc(doc(db, "events", eventId));
+
+                // Delete all prizes associated with this event
+                const prizeSnapshot = await getDocs(query(collection(db, "prizes"), where("eventId", "==", eventId)));
+                for (const prizeDoc of prizeSnapshot.docs) {
+                    await deleteDoc(prizeDoc.ref);
+                }
+
+                // Delete all winners associated with this event
+                const winnerSnapshot = await getDocs(query(collection(db, "winners"), where("eventId", "==", eventId)));
+                for (const winnerDoc of winnerSnapshot.docs) {
+                    await deleteDoc(winnerDoc.ref);
+                }
+
+                alert("Event and all associated data deleted successfully!");
+                location.reload();
+            } catch (error) {
+                alert("Error deleting event: " + error.message);
+                btn.innerText = "Delete Event Permanently";
+                btn.disabled = false;
+            }
+        };
+
+        // Form Submissions
+        document.getElementById('eForm').onsubmit = async (e) => {
+            e.preventDefault();
+            document.getElementById('btnEvent').innerText = "Creating...";
+            document.getElementById('btnEvent').disabled = true;
+            
+            const eventType = document.querySelector('input[name="eventType"]:checked').value;
+            const title = document.getElementById('etitle').value;
+            const date = document.getElementById('edate').value;
+            const time = document.getElementById('etime').value;
+            
+            try {
+                if (eventType === 'base-game') {
+                    // Base Game Event
+                    const gameName = document.getElementById('egame').value;
+                    
+                    const createdDoc = await addDoc(collection(db, "events"), {
+                        type: 'base-game',
+                        game: gameName,
+                        title: title,
+                        date: date,
+                        time: time,
+                        rules: document.getElementById('erules').value,
+                        createdAt: new Date().toISOString()
+                    });
+
+                    const label = `${title} (${gameName})`;
+                    document.querySelectorAll('#pEventId, #wEventId, #dEventId, #mEventId').forEach((select) => {
+                        const option = document.createElement('option');
+                        option.value = createdDoc.id;
+                        option.textContent = label;
+                        option.dataset.eventTitle = title;
+                        if (select.options.length && select.options[0].disabled) {
+                            select.insertBefore(option, select.options[1] || null);
+                        } else {
+                            select.appendChild(option);
+                        }
+                    });
+                } else {
+                    // External Event
+                    const category = document.getElementById('ecategory').value;
+                    const platformNames = document.querySelectorAll('.p-platform');
+                    const platformLinks = document.querySelectorAll('.p-link');
+                    
+                    // Collect platform links
+                    const platforms = [];
+                    for (let i = 0; i < platformNames.length; i++) {
+                        if (platformNames[i].value && platformLinks[i].value) {
+                            platforms.push({
+                                name: platformNames[i].value,
+                                link: platformLinks[i].value
+                            });
+                        }
+                    }
+                    
+                    const createdDoc = await addDoc(collection(db, "events"), {
+                        type: 'external',
+                        category: category,
+                        title: title,
+                        date: date,
+                        time: time,
+                        platforms: platforms,
+                        rules: document.getElementById('erules').value,
+                        createdAt: new Date().toISOString()
+                    });
+
+                    const label = `${title} (${category || 'External'})`;
+                    document.querySelectorAll('#pEventId, #wEventId, #dEventId, #mEventId').forEach((select) => {
+                        const option = document.createElement('option');
+                        option.value = createdDoc.id;
+                        option.textContent = label;
+                        option.dataset.eventTitle = title;
+                        if (select.options.length && select.options[0].disabled) {
+                            select.insertBefore(option, select.options[1] || null);
+                        } else {
+                            select.appendChild(option);
+                        }
+                    });
+                }
+                alert("Event Scheduled!"); 
+                e.target.reset();
+                toggleEventFields();
+                document.getElementById('btnEvent').innerText = "Create Event";
+                document.getElementById('btnEvent').disabled = false;
+            } catch (error) {
+                alert("Error creating event: " + error.message);
+                document.getElementById('btnEvent').innerText = "Create Event";
+                document.getElementById('btnEvent').disabled = false;
+            }
+        };
+
+        function getPrizeImage(tier, name) {
+            const t = (tier + ' ' + name).toLowerCase();
+            let emoji = '🎁'; // default gift
+            if (t.includes('1st') || t.includes('first') || t.includes('champion')) emoji = '🏆';
+            else if (t.includes('2nd') || t.includes('second')) emoji = '🥈';
+            else if (t.includes('3rd') || t.includes('third')) emoji = '🥉';
+            else if (t.includes('voucher') || t.includes('coupon') || t.includes('card')) emoji = '🎟️';
+            else if (t.includes('cash') || t.includes('money') || t.includes('₹') || t.includes('paytm')) emoji = '💸';
+            else if (t.includes('house') || t.includes('full')) emoji = '🏠';
+            else if (t.includes('line') || t.includes('row')) emoji = '➖';
+            else if (t.includes('medal')) emoji = '🏅';
+            else if (t.includes('star')) emoji = '⭐';
+            
+            // Generate a lightweight, crisp SVG with a soft background circle
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#f1f5f9"/><text x="50" y="68" font-size="50" text-anchor="middle">${emoji}</text></svg>`;
+            return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+        }
+
+        function getWinnerImage(name) {
+            // UI-Avatars generates a crisp initial-based avatar matching the winner's exact name
+            return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff&size=256&bold=true`;
+        }
+
+        document.getElementById('pForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnPrize');
+            btn.innerText = "Saving Prizes..."; btn.disabled = true;
+
+            try {
+                const eventId = document.getElementById('pEventId').value;
+                const eventName = getSelectedEventName('pEventId');
+
+                const tiers = document.querySelectorAll('.p-tier');
+                const names = document.querySelectorAll('.p-name');
+
+                for (let i = 0; i < tiers.length; i++) {
+                    const tierVal = tiers[i].value;
+                    const nameVal = names[i].value;
+                    const imgUrl = getPrizeImage(tierVal, nameVal);
+                    
+                    await addDoc(collection(db, "prizes"), { eventId, eventName, tier: tierVal, name: nameVal, img: imgUrl });
+                }
+
+                alert("Prizes Saved!");
+                location.reload();
+            } catch (error) {
+                alert("Error saving prizes: " + (error.message || 'Unknown error'));
+            } finally {
+                btn.innerText = "Save Prizes";
+                btn.disabled = false;
+            }
+        };
+
+        document.getElementById('wForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnWinner');
+            btn.innerText = "Publishing Winners..."; btn.disabled = true;
+
+            try {
+                const eventId = document.getElementById('wEventId').value;
+                const eventName = getSelectedEventName('wEventId');
+
+                const names = document.querySelectorAll('.w-name');
+                const tiers = document.querySelectorAll('.w-tier');
+
+                const hasInvalidTier = Array.from(tiers).some((tierInput) => tierInput.disabled || !tierInput.value);
+                if (hasInvalidTier) {
+                    throw new Error('Please add prizes for this event first, then select Prize Won from the dropdown.');
+                }
+
+                for (let i = 0; i < names.length; i++) {
+                    const nameVal = names[i].value;
+                    const tierVal = tiers[i].value;
+                    const imgUrl = getWinnerImage(nameVal);
+                    
+                    await addDoc(collection(db, "winners"), { eventId, eventName, name: nameVal, tier: tierVal, img: imgUrl, date: new Date().toLocaleDateString() });
+                }
+
+                alert("Winners Published!");
+                location.reload();
+            } catch (error) {
+                alert("Error saving winners: " + (error.message || 'Unknown error'));
+            } finally {
+                btn.innerText = "Publish Winners";
+                btn.disabled = false;
+            }
+        };
+
+        syncWinnerPrizeOptions();
+    </script>
+</body>
+</html>
